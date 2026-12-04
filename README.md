@@ -76,6 +76,24 @@ flutter build apk --release
 این نسخه با کلید دیباگ امضا می‌شود؛ برای انتشار در گوگل‌پلی باید کلید اختصاصی خودت را
 در `android/app/build.gradle.kts` تنظیم کنی.
 
+### آیکون و اسپلش
+
+تصاویر آماده در `assets/icon/` هستند و تنظیماتشان در انتهای `pubspec.yaml` است.
+اگر تصاویر را عوض کردی، دوباره تولید کن:
+
+```bash
+dart run flutter_launcher_icons      # آیکون (معمولی + آداپتیو اندروید)
+dart run flutter_native_splash:create # اسپلش اندروید ۱۲ و نسخه‌های قدیمی‌تر
+```
+
+| فایل | کاربرد |
+|---|---|
+| `assets/icon/icon.png` | آیکون اصلی ۱۰۲۴×۱۰۲۴ (چرخ روی پس‌زمینه‌ی `#6C4DF6`) |
+| `assets/icon/icon_foreground.png` | لایه‌ی جلویی آیکون آداپتیو اندروید |
+| `assets/icon/splash_logo.png` | لوگوی اسپلش |
+| `assets/icon/splash_logo_android12.png` | لوگوی اسپلش برای اندروید ۱۲ به بالا (حاشیه‌ی بیشتر) |
+| `assets/icon/icon_master.png` | تصویر مرجع تولیدشده |
+
 ### تست‌ها
 
 ```bash
@@ -154,6 +172,7 @@ lib/
  └─ utils/                     رشته‌های فارسی، تاریخ شمسی، قالب‌بندی اعداد
 assets/
  ├─ fonts/                     وزیرمتن (Regular، Medium، Bold)
+ ├─ icon/                      آیکون اپ و لوگوی اسپلش
  └─ sounds/                    تیک، شروع، توقف، شادی، نجات
 tool/generate_sounds.mjs       ساخت فایل‌های صوتی
 test/                          تست‌های واحد و ویجت
@@ -167,7 +186,6 @@ test/                          تست‌های واحد و ویجت
 
 ## باقی‌مانده
 
-- آیکون و اسپلش اختصاصی (پیشنهاد: پکیج `flutter_launcher_icons`)
 - کلید امضای اختصاصی برای انتشار در گوگل‌پلی و ساخت `flutter build appbundle --release`
 
 ## مجوز فونت
