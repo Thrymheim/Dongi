@@ -294,14 +294,40 @@ class _RecordCard extends StatelessWidget {
                   color: scheme.onSurface.withValues(alpha: 0.5),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  date.longFormatted,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: scheme.onSurface.withValues(alpha: 0.6),
+                Expanded(
+                  child: Text(
+                    date.longFormatted,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.onSurface.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                if (record.potLabel != null) ...<Widget>[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 130),
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        record.potLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 3),

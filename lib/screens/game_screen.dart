@@ -17,12 +17,14 @@ import 'result_screen.dart';
 class GameScreen extends ConsumerStatefulWidget {
   final List<Player> players;
   final GameMode mode;
+  final String? title;
   final int? amount;
 
   const GameScreen({
     super.key,
     required this.players,
     required this.mode,
+    this.title,
     this.amount,
   });
 
@@ -154,6 +156,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
       players: widget.players.map((Player p) => p.name).toList(),
       loser: widget.players[loserIndex].name,
       mode: widget.mode,
+      title: widget.title,
       amount: widget.amount,
     );
 
@@ -176,7 +179,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
     final int remaining = _candidates.length;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.mode.label)),
+      appBar: AppBar(
+        title: Text(
+          potLabelOf(widget.title) ?? widget.mode.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[

@@ -63,6 +63,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               .map((String name) => Player(id: Player.newId(), name: name))
               .toList(),
           mode: widget.record.mode,
+          title: widget.record.title,
           amount: widget.record.amount,
         ),
       ),
@@ -75,22 +76,23 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   Future<void> _share() async {
     final JalaliDate date = JalaliDate.fromDateTime(widget.record.date);
-    final StringBuffer text = StringBuffer()
-      ..writeln(AppStrings.loserMessage(widget.record.loser))
-      ..writeln('${AppStrings.modeLabel}: ${widget.record.mode.label}')
-      ..writeln('${AppStrings.participants}: ${widget.record.players.join('، ')}')
-      ..write(date.longFormatted);
-    if (widget.record.amount != null) {
-      text.write('\n${AppStrings.amountLabelShort}: ${formatToman(widget.record.amount!)}');
-    }
+    final String text = <String>[
+      AppStrings.loserMessage(widget.record.loser),
+      if (widget.record.potLabel != null) widget.record.potLabel!,
+      '${AppStrings.modeLabel}: ${widget.record.mode.label}',
+      '${AppStrings.participants}: ${widget.record.players.join('، ')}',
+      if (widget.record.amount != null)
+        '${AppStrings.amountLabelShort}: ${formatToman(widget.record.amount!)}',
+      date.longFormatted,
+    ].join('\n');
 
     try {
       await Share.share(
-        text.toString(),
+        text,
         subject: AppStrings.shareSubject,
       );
     } catch (_) {
-      await Clipboard.setData(ClipboardData(text: text.toString()));
+      await Clipboard.setData(ClipboardData(text: text));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('متن نتیجه کپی شد')),
@@ -196,8 +198,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${record.mode.label} • ${record.players.length} نفر'
-                    '${record.amount != null ? ' • ${formatToman(record.amount!)}' : ''}',
+                    <String>[
+                      if (record.potLabel != null) record.potLabel!,
+                      record.mode.label,
+                      '${formatNumber(record.players.length)} نفر',
+                      if (record.amount != null) formatToman(record.amount!),
+                    ].join(' • '),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,

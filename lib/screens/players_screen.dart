@@ -24,6 +24,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _potController = TextEditingController();
   final List<Player> _players = <Player>[];
 
   GameMode _mode = GameMode.wheel;
@@ -33,6 +34,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   void dispose() {
     _nameController.dispose();
     _amountController.dispose();
+    _potController.dispose();
     super.dispose();
   }
 
@@ -86,6 +88,9 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
         builder: (_) => GameScreen(
           players: List<Player>.unmodifiable(_players),
           mode: _mode,
+          title: _potController.text.trim().isEmpty
+              ? null
+              : _potController.text.trim(),
           amount: parseAmount(_amountController.text),
         ),
       ),
@@ -295,6 +300,20 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   ),
 
                   const SizedBox(height: 20),
+
+                  // موضوع حساب (اختیاری)
+                  TextField(
+                    controller: _potController,
+                    maxLength: 24,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.potFieldLabel,
+                      hintText: AppStrings.potFieldHint,
+                      counterText: '',
+                      prefixIcon: Icon(Icons.restaurant_menu_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
 
                   // مبلغ اختیاری
                   TextField(

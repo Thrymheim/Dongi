@@ -30,6 +30,9 @@ class AppStrings {
   static const String modeElimination = 'حذفی';
   static const String modeWheelHint = 'چرخ می‌چرخه و یک نفر بازنده می‌شه';
   static const String modeEliminationHint = 'هر دور یک نفر نجات پیدا می‌کنه، نفر آخر بازنده‌ست';
+  static const String potFieldLabel = 'دنگ چی؟ (اختیاری)';
+  static const String potFieldHint = 'مثلاً شام، کافه، تاکسی';
+  static const String potPrefix = 'دنگ ';
   static const String amountLabel = 'مبلغ حساب (اختیاری)';
   static const String amountHint = 'مثلاً ۵۰۰,۰۰۰';
   static const String startGame = 'شروع';

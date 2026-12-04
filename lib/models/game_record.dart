@@ -20,6 +20,15 @@ extension GameModeInfo on GameMode {
 GameMode gameModeFromKey(String? key) =>
     key == 'elimination' ? GameMode.elimination : GameMode.wheel;
 
+/// برچسب نمایشیِ موضوع حساب از متن خام ورودی (مثلاً «شام» ← «دنگ شام»)
+String? potLabelOf(String? raw) {
+  final String text = (raw ?? '').trim();
+  if (text.isEmpty) return null;
+  return text.startsWith(AppStrings.potPrefix)
+      ? text
+      : '${AppStrings.potPrefix}$text';
+}
+
 /// یک بازی ثبت‌شده در تاریخچه
 class GameRecord {
   final String id;
@@ -27,6 +36,9 @@ class GameRecord {
   final List<String> players;
   final String loser;
   final GameMode mode;
+
+  /// موضوع حساب؛ مثلاً «شام» که به‌صورت «دنگ شام» نمایش داده می‌شود
+  final String? title;
   final int? amount;
 
   const GameRecord({
@@ -35,8 +47,11 @@ class GameRecord {
     required this.players,
     required this.loser,
     required this.mode,
+    this.title,
     this.amount,
   });
+
+  String? get potLabel => potLabelOf(title);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
@@ -44,6 +59,7 @@ class GameRecord {
         'players': players,
         'loser': loser,
         'mode': mode.key,
+        'title': title,
         'amount': amount,
       };
 
@@ -53,6 +69,7 @@ class GameRecord {
         players: (json['players'] as List<dynamic>).cast<String>(),
         loser: json['loser'] as String,
         mode: gameModeFromKey(json['mode'] as String?),
+        title: json['title'] as String?,
         amount: json['amount'] as int?,
       );
 }
