@@ -1,0 +1,44 @@
+name: dongi
+description: "دنگی — انتخاب تصادفی نفری که باید حساب را بدهد"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # مدیریت state
+  flutter_riverpod: ^2.5.1
+
+  # ذخیره‌سازی محلی
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # صدا و اشتراک‌گذاری
+  audioplayers: ^6.1.0
+  share_plus: ^10.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/sounds/
+
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+        - asset: assets/fonts/Vazirmatn-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700

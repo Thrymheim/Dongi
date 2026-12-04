@@ -1,0 +1,84 @@
+// سرویس ذخیره‌سازی محلی با Hive
+import 'dart:convert';
+
+import 'package:hive/hive.dart';
+
+import '../models/game_record.dart';
+
+class StorageService {
+  final Box<dynamic> _settingsBox;
+  final Box<dynamic> _playersBox;
+  final Box<dynamic> _historyBox;
+
+  StorageService._(this._settingsBox, this._playersBox, this._historyBox);
+
+  static const String _settingsName = 'dongi_settings';
+  static const String _playersName = 'dongi_players';
+  static const String _historyName = 'dongi_history';
+
+  static const String _soundKey = 'sound_enabled';
+  static const String _hapticKey = 'haptic_enabled';
+  static const String _themeKey = 'theme_mode';
+  static const String _listKey = 'list';
+
+  /// باز کردن جعبه‌های Hive
+  static Future<StorageService> open() async {
+    final Box<dynamic> settings = await Hive.openBox<dynamic>(_settingsName);
+    final Box<dynamic> players = await Hive.openBox<dynamic>(_playersName);
+    final Box<dynamic> history = await Hive.openBox<dynamic>(_historyName);
+    return StorageService._(settings, players, history);
+  }
+
+  // -------------------------------------------------------------------------
+  // تنظیمات
+  // -------------------------------------------------------------------------
+
+  bool get soundEnabled => _settingsBox.get(_soundKey, defaultValue: true) as bool;
+
+  Future<void> setSoundEnabled(bool value) => _settingsBox.put(_soundKey, value);
+
+  bool get hapticEnabled => _settingsBox.get(_hapticKey, defaultValue: true) as bool;
+
+  Future<void> setHapticEnabled(bool value) => _settingsBox.put(_hapticKey, value);
+
+  /// system | light | dark
+  String get themeMode => _settingsBox.get(_themeKey, defaultValue: 'system') as String;
+
+  Future<void> setThemeMode(String value) => _settingsBox.put(_themeKey, value);
+
+  // -------------------------------------------------------------------------
+  // افراد ذخیره‌شده
+  // -------------------------------------------------------------------------
+
+  List<String> get savedPlayers {
+    final dynamic raw = _playersBox.get(_listKey, defaultValue: const <String>[]);
+    return (raw as List<dynamic>).map((dynamic e) => e.toString()).toList();
+  }
+
+  Future<void> setSavedPlayers(List<String> names) =>
+      _playersBox.put(_listKey, names);
+
+  // -------------------------------------------------------------------------
+  // تاریخچه
+  // -------------------------------------------------------------------------
+
+  List<GameRecord> get history {
+    final dynamic raw = _historyBox.get(_listKey, defaultValue: const <String>[]);
+    final List<GameRecord> records = <GameRecord>[];
+    for (final dynamic item in raw as List<dynamic>) {
+      try {
+        records.add(GameRecord.fromJson(
+          jsonDecode(item.toString()) as Map<String, dynamic>,
+        ));
+      } catch (_) {
+        // رکورد خراب نادیده گرفته می‌شود تا تاریخچه از کار نیفتد
+      }
+    }
+    return records;
+  }
+
+  Future<void> setHistory(List<GameRecord> records) => _historyBox.put(
+        _listKey,
+        records.map((GameRecord r) => jsonEncode(r.toJson())).toList(),
+      );
+}
