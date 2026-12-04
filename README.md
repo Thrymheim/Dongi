@@ -14,22 +14,67 @@
 
 ## راه‌اندازی
 
-این مخزن فقط کد Dart، فونت‌ها و صداها را دارد. پوشه‌های پلتفرم (`android/`، `ios/`)
-توسط خود Flutter ساخته می‌شوند:
+پروژه‌ی اندروید (`android/`) در مخزن هست، پس فقط زنجیره‌ی ابزار لازم است:
 
 ```bash
-# ۱) ساخت پوشه‌های پلتفرم (فایل‌های موجود دست‌نخورده می‌مانند)
-flutter create . --platforms=android --project-name dongi
-
-# ۲) نصب پکیج‌ها
 flutter pub get
-
-# ۳) اجرا روی گوشی یا شبیه‌ساز
 flutter run
 ```
 
-> اگر حین `flutter create` فایل `test/widget_test.dart` دوباره ساخته شد، همان فایل
-> موجود در مخزن را نگه دار (فایل ما تست واقعی چیپ نفرات است).
+### پیش‌نیازها
+
+- Flutter 3.50 (Dart 3.14) — با همین نسخه تست و بیلد شده است
+- JDK 17 یا بالاتر برای Gradle (با JDK 21 تست شده). اگر فلاتر JDK قدیمی پیدا کرد:
+  `flutter config --jdk-dir="مسیر JDK"`
+- Android SDK به‌همراه NDK نسخه‌ی `28.2.13676358` (افزونه‌ی `path_provider_android`
+  به‌خاطر `jni` کد بومی دارد، پس این NDK لازم است)
+
+### شبکه‌های محدود (مثل ایران)
+
+مخزن Maven گوگل (`dl.google.com`) در دسترس نیست. برای همین در
+`android/settings.gradle.kts` و `android/build.gradle.kts` یک آینه
+(`maven.aliyun.com`) پیش از `google()` اضافه شده است.
+
+اگر بیلد داخلی خود Flutter هم گیر کرد، فایل `~/.gradle/init.gradle` همان آینه را به
+همه‌ی بیلدهای Gradle می‌دهد:
+
+```groovy
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        gradlePluginPortal()
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+    }
+}
+
+allprojects {
+    buildscript {
+        repositories {
+            maven { url 'https://maven.aliyun.com/repository/google' }
+            maven { url 'https://maven.aliyun.com/repository/public' }
+        }
+    }
+}
+```
+
+خود NDK هم از آینه‌ی
+[تنسنت](https://mirrors.cloud.tencent.com/AndroidSDK/android-ndk-r28c-windows.zip)
+قابل دانلود است؛ کافی است داخل `NDK` در مسیر
+`Android/Sdk/ndk/28.2.13676358` باز شود.
+
+## ساخت خروجی نصبی
+
+```bash
+flutter build apk --release
+# خروجی: build/app/outputs/flutter-apk/app-release.apk
+```
+
+این نسخه با کلید دیباگ امضا می‌شود؛ برای انتشار در گوگل‌پلی باید کلید اختصاصی خودت را
+در `android/app/build.gradle.kts` تنظیم کنی.
 
 ### تست‌ها
 
@@ -123,13 +168,7 @@ test/                          تست‌های واحد و ویجت
 ## باقی‌مانده
 
 - آیکون و اسپلش اختصاصی (پیشنهاد: پکیج `flutter_launcher_icons`)
-- ساخت نسخه‌ی release برای انتشار:
-
-```bash
-flutter build apk --release
-# یا برای گوگل‌پلی
-flutter build appbundle --release
-```
+- کلید امضای اختصاصی برای انتشار در گوگل‌پلی و ساخت `flutter build appbundle --release`
 
 ## مجوز فونت
 

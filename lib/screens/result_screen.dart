@@ -85,11 +85,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     }
 
     try {
-      await SharePlus.instance.share(
-        ShareParams(
-          text: text.toString(),
-          subject: AppStrings.shareSubject,
-        ),
+      await Share.share(
+        text.toString(),
+        subject: AppStrings.shareSubject,
       );
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text.toString()));
