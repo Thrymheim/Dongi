@@ -12,6 +12,7 @@ developer before» یعنی گوگل این برنامه یا کلید امضا�
 | مورد | مقدار |
 |---|---|
 | Package name | `ir.maziarkalagar.dongi` |
+| SHA-256 فایل APK | `fd3f2de0365ecd26494e04bed5bfbfa2b6dbc729c3729f1fb45de1cb43d5f106` |
 | Version | `1.0.0` (versionCode 1) |
 | SHA-256 گواهی امضا | `97056AA2AB4F36DD825BC18D357A2884267CC08C5715DAC53BC90E09C7318CE4` |
 | SHA-1 گواهی امضا | `15806F3D1E46F68BE84E4918C087FBF403F9826C` |
@@ -50,6 +51,29 @@ developer before» یعنی گوگل این برنامه یا کلید امضا�
 >   برنامه روی گوشی ذخیره می‌شود و هیچ اطلاعاتی جمع‌آوری یا ارسال نمی‌شود.
 >
 > خواهشمندم بررسی و انتشار نسخه انجام شود.
+
+## فیلد «Additional information» فرم تجدیدنظر
+
+> App: Dongi, package `ir.maziarkalagar.dongi`, version 1.0.0 (versionCode 1).
+> A small offline utility that randomly picks which person in a group pays the
+> bill. The prompt users see is "Play Protect hasn't seen an app from this
+> developer before"; I believe this is the unknown-app/developer state rather
+> than a PHA classification, so I am requesting verification and allowlisting
+> for distribution through a third-party store (Myket).
+>
+> - No network access: the release manifest has no INTERNET permission, and the
+>   APK contains no networking, advertising, analytics or billing SDKs.
+> - Only permissions: WRITE_EXTERNAL_STORAGE and READ_EXTERNAL_STORAGE, both with
+>   maxSdkVersion="29", used solely to save a generated share image to the
+>   gallery on Android 10 and lower. No gallery files are read, and nothing is
+>   requested on Android 11+.
+> - No SMS, call log, accessibility, notification-listener, location, camera,
+>   microphone or contacts access; no dynamically loaded code.
+> - All data (names, history, settings) stays in app-private local storage;
+>   nothing is collected or transmitted.
+> - Signed with a dedicated release key (APK Signature Scheme v2, not debug),
+>   targetSdkVersion 36, minSdkVersion 24.
+> - APK SHA-256: fd3f2de0365ecd26494e04bed5bfbfa2b6dbc729c3729f1fb45de1cb43d5f106
 
 ## متن انگلیسی درخواست تجدیدنظر
 
