@@ -219,6 +219,7 @@ test/                          تست‌های واحد و ویجت
 - APK امضاشده: `build/app/outputs/flutter-apk/app-release.apk`
 - آیکون آماده‌ی آپلود در استورها: `store/dongi-icon-1024.png` (مربع ۱۰۲۴×۱۰۲۴، بدون شفافیت)
 - متن توضیحات فروشگاه: `store/myket-description.md`
+- اسکرین‌شات‌های فروشگاه (۹:۱۶، ۱۰۸۰×۱۹۲۰): `store/screenshots/` — با `python tool/make_store_screenshots.py` از تصاویر خام ساخته می‌شوند
 
 ## مجوز فونت
 
