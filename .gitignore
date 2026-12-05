@@ -38,3 +38,6 @@ Thumbs.db
 
 # فایل‌های محیط توسعه
 .freebuff/
+
+# پیوست‌های چت
+.cloud-attachments/
