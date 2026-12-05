@@ -2,18 +2,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/share_card_style.dart';
 import '../providers/saved_players_provider.dart';
 import '../providers/settings_provider.dart';
+import '../utils/format.dart';
 import '../utils/strings.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
-  Future<void> _editName(
-    BuildContext context,
-    WidgetRef ref,
-    String oldName,
-  ) async {
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final TextEditingController _savedNameController = TextEditingController();
+  String? _savedError;
+
+  @override
+  void dispose() {
+    _savedNameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addSavedPlayer(List<String> savedPlayers) async {
+    final String name = _savedNameController.text.trim();
+
+    if (name.isEmpty) {
+      setState(() => _savedError = AppStrings.emptyNameError);
+      return;
+    }
+    if (savedPlayers.length >= SavedPlayersNotifier.maxSavedPlayers) {
+      setState(() => _savedError = AppStrings.savedPlayersFull);
+      return;
+    }
+    final bool duplicate = savedPlayers.any(
+      (String item) => item.toLowerCase() == name.toLowerCase(),
+    );
+    if (duplicate) {
+      setState(() => _savedError = AppStrings.savedPlayersDuplicate);
+      return;
+    }
+
+    final bool added =
+        await ref.read(savedPlayersProvider.notifier).add(name);
+    if (!mounted) return;
+    setState(() {
+      _savedError = added ? null : AppStrings.savedPlayersFull;
+      if (added) _savedNameController.clear();
+    });
+    if (added) {
+      FocusScope.of(context).unfocus();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.savedPlayerAdded)),
+      );
+    }
+  }
+
+  Future<void> _editName(String oldName) async {
     final TextEditingController controller =
         TextEditingController(text: oldName);
 
@@ -47,13 +93,13 @@ class SettingsScreen extends ConsumerWidget {
 
     if (newName == null || newName.isEmpty || newName == oldName) return;
     await ref.read(savedPlayersProvider.notifier).rename(oldName, newName);
-    if (!context.mounted) return;
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text(AppStrings.nameUpdated)),
     );
   }
 
-  void _showAbout(BuildContext context) {
+  void _showAbout() {
     showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -64,6 +110,11 @@ class SettingsScreen extends ConsumerWidget {
           children: <Widget>[
             const Text(AppStrings.aboutText, style: TextStyle(height: 1.8)),
             const SizedBox(height: 14),
+            const Text(
+              AppStrings.madeBy,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
             const Text(
               '${AppStrings.version} ۱.۰.۰',
               style: TextStyle(fontSize: 12),
@@ -81,10 +132,12 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppSettings settings = ref.watch(settingsProvider);
     final List<String> savedPlayers = ref.watch(savedPlayersProvider);
+    final bool savedFull =
+        savedPlayers.length >= SavedPlayersNotifier.maxSavedPlayers;
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.settingsTitle)),
@@ -171,6 +224,54 @@ class SettingsScreen extends ConsumerWidget {
 
             const SizedBox(height: 18),
 
+            // سبک کارت نتیجه
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.palette_outlined,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          AppStrings.cardStyleLabel,
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        for (final ShareCardStyle style
+                            in ShareCardStyle.values) ...<Widget>[
+                          if (style != ShareCardStyle.values.first)
+                            const SizedBox(width: 8),
+                          Expanded(
+                            child: _CardStyleOption(
+                              style: style,
+                              selected: settings.shareCardStyle == style,
+                              onTap: () => ref
+                                  .read(settingsProvider.notifier)
+                                  .setShareCardStyle(style),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 18),
+
             // مدیریت افراد ذخیره‌شده
             Card(
               child: Padding(
@@ -192,7 +293,8 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         const Spacer(),
                         Text(
-                          '${savedPlayers.length}',
+                          '${formatNumber(savedPlayers.length)} از '
+                          '${formatNumber(SavedPlayersNotifier.maxSavedPlayers)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: scheme.onSurface.withValues(alpha: 0.5),
@@ -200,6 +302,64 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+
+                    // افزودن اسم جدید
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: TextField(
+                            controller: _savedNameController,
+                            enabled: !savedFull,
+                            maxLength: 20,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _addSavedPlayer(savedPlayers),
+                            onChanged: (_) {
+                              if (_savedError != null) {
+                                setState(() => _savedError = null);
+                              }
+                            },
+                            decoration: InputDecoration(
+                              hintText: savedFull
+                                  ? AppStrings.savedPlayersFull
+                                  : AppStrings.savedPlayersAddHint,
+                              counterText: '',
+                              isDense: true,
+                              prefixIcon:
+                                  const Icon(Icons.person_add_alt_1_rounded),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 48,
+                          width: 48,
+                          child: FilledButton(
+                            onPressed: savedFull
+                                ? null
+                                : () => _addSavedPlayer(savedPlayers),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Icon(Icons.add_rounded),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_savedError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _savedError!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.error,
+                          ),
+                        ),
+                      ),
+
                     const SizedBox(height: 6),
                     if (savedPlayers.isEmpty)
                       Padding(
@@ -227,7 +387,7 @@ class SettingsScreen extends ConsumerWidget {
                                   Icons.edit_outlined,
                                   size: 19,
                                 ),
-                                onPressed: () => _editName(context, ref, name),
+                                onPressed: () => _editName(name),
                               ),
                               IconButton(
                                 tooltip: AppStrings.delete,
@@ -255,8 +415,9 @@ class SettingsScreen extends ConsumerWidget {
               child: ListTile(
                 leading: Icon(Icons.info_outline_rounded, color: scheme.primary),
                 title: const Text(AppStrings.about),
+                subtitle: const Text(AppStrings.madeBy),
                 trailing: const Icon(Icons.chevron_left_rounded),
-                onTap: () => _showAbout(context),
+                onTap: _showAbout,
               ),
             ),
           ],
@@ -310,6 +471,76 @@ class _ThemeOption extends StatelessWidget {
                 color: selected ? scheme.onPrimary : scheme.onSurface,
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// گزینه‌ی انتخاب سبک کارت نتیجه
+class _CardStyleOption extends StatelessWidget {
+  final ShareCardStyle style;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CardStyleOption({
+    required this.style,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final ShareCardPalette palette = style.palette;
+
+    return Material(
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? scheme.primary : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: palette.gradient,
+                  ),
+                ),
+                child: selected
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                style.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? scheme.primary : scheme.onSurface,
+                ),
+              ),
+            ],
           ),
         ),
       ),

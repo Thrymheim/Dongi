@@ -19,6 +19,7 @@ class StorageService {
   static const String _soundKey = 'sound_enabled';
   static const String _hapticKey = 'haptic_enabled';
   static const String _themeKey = 'theme_mode';
+  static const String _cardStyleKey = 'share_card_style';
   static const String _listKey = 'list';
 
   /// باز کردن جعبه‌های Hive
@@ -45,6 +46,13 @@ class StorageService {
   String get themeMode => _settingsBox.get(_themeKey, defaultValue: 'system') as String;
 
   Future<void> setThemeMode(String value) => _settingsBox.put(_themeKey, value);
+
+  /// brand | midnight | sunset
+  String get shareCardStyle =>
+      _settingsBox.get(_cardStyleKey, defaultValue: 'brand') as String;
+
+  Future<void> setShareCardStyle(String value) =>
+      _settingsBox.put(_cardStyleKey, value);
 
   // -------------------------------------------------------------------------
   // افراد ذخیره‌شده

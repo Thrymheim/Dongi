@@ -2,17 +2,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/game_record.dart';
 import '../models/player.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
-import '../utils/jalali.dart';
 import '../utils/strings.dart';
 import 'game_screen.dart';
+import 'share_card_sheet.dart';
 
 class ResultScreen extends ConsumerStatefulWidget {
   final GameRecord record;
@@ -72,32 +70,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   void _goHome() {
     Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
-  }
-
-  Future<void> _share() async {
-    final JalaliDate date = JalaliDate.fromDateTime(widget.record.date);
-    final String text = <String>[
-      AppStrings.loserMessage(widget.record.loser),
-      if (widget.record.potLabel != null) widget.record.potLabel!,
-      '${AppStrings.modeLabel}: ${widget.record.mode.label}',
-      '${AppStrings.participants}: ${widget.record.players.join('، ')}',
-      if (widget.record.amount != null)
-        '${AppStrings.amountLabelShort}: ${formatToman(widget.record.amount!)}',
-      date.longFormatted,
-    ].join('\n');
-
-    try {
-      await Share.share(
-        text,
-        subject: AppStrings.shareSubject,
-      );
-    } catch (_) {
-      await Clipboard.setData(ClipboardData(text: text));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('متن نتیجه کپی شد')),
-      );
-    }
   }
 
   @override
@@ -229,7 +201,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       const SizedBox(width: 10),
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: _share,
+                          onPressed: () => ShareCardSheet.show(
+                            context,
+                            widget.record,
+                          ),
                           icon: const Icon(Icons.ios_share_rounded, size: 19),
                           label: const Text(AppStrings.share),
                         ),

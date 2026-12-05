@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/share_card_style.dart';
 import '../services/storage_service.dart';
 import 'storage_provider.dart';
 
@@ -10,22 +11,26 @@ class AppSettings {
   final bool soundEnabled;
   final bool hapticEnabled;
   final ThemeMode themeMode;
+  final ShareCardStyle shareCardStyle;
 
   const AppSettings({
     required this.soundEnabled,
     required this.hapticEnabled,
     required this.themeMode,
+    required this.shareCardStyle,
   });
 
   AppSettings copyWith({
     bool? soundEnabled,
     bool? hapticEnabled,
     ThemeMode? themeMode,
+    ShareCardStyle? shareCardStyle,
   }) =>
       AppSettings(
         soundEnabled: soundEnabled ?? this.soundEnabled,
         hapticEnabled: hapticEnabled ?? this.hapticEnabled,
         themeMode: themeMode ?? this.themeMode,
+        shareCardStyle: shareCardStyle ?? this.shareCardStyle,
       );
 }
 
@@ -38,6 +43,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         soundEnabled: storage.soundEnabled,
         hapticEnabled: storage.hapticEnabled,
         themeMode: _themeFromKey(storage.themeMode),
+        shareCardStyle: shareCardStyleFromKey(storage.shareCardStyle),
       );
 
   static ThemeMode _themeFromKey(String key) {
@@ -75,6 +81,11 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setThemeMode(ThemeMode mode) async {
     await _storage.setThemeMode(_themeToKey(mode));
     state = state.copyWith(themeMode: mode);
+  }
+
+  Future<void> setShareCardStyle(ShareCardStyle style) async {
+    await _storage.setShareCardStyle(style.key);
+    state = state.copyWith(shareCardStyle: style);
   }
 }
 

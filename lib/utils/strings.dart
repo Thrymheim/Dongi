@@ -56,6 +56,23 @@ class AppStrings {
   static const String shareSubject = 'نتیجه‌ی دنگی';
   static const String sharing = 'در حال باز کردن پنجره‌ی اشتراک‌گذاری...';
 
+  // کارت نتیجه‌ی قابل اشتراک‌گذاری
+  static const String shareCardTitle = 'کارت نتیجه';
+  static const String shareCardHint = 'یک تصویر از نتیجه بساز و برای دوستانت بفرست';
+  static const String cardStyleLabel = 'سبک کارت نتیجه';
+  static const String cardStyleBrand = 'بنفش';
+  static const String cardStyleMidnight = 'شبانه';
+  static const String cardStyleSunset = 'غروب';
+  static const String cardSquare = 'مربع ۱:۱';
+  static const String cardStory = 'استوری ۹:۱۶';
+  static const String cardSend = 'ارسال';
+  static const String cardSave = 'ذخیره در گالری';
+  static const String cardBuilding = 'در حال ساخت تصویر...';
+  static const String cardSaved = 'کارت در گالری ذخیره شد';
+  static const String cardSaveDenied = 'اجازه‌ی ذخیره در گالری داده نشد';
+  static const String cardError = 'ساخت تصویر ممکن نشد؛ دوباره امتحان کن';
+  static const String cardFooter = 'با دنگی انتخاب شد';
+
   // تاریخچه
   static const String historyTitle = 'تاریخچه و آمار';
   static const String noHistory = 'هنوز بازی‌ای ثبت نشده';
@@ -85,8 +102,13 @@ class AppStrings {
   static const String themeDark = 'تاریک';
   static const String managePlayers = 'مدیریت افراد ذخیره‌شده';
   static const String managePlayersEmpty = 'لیست خالیه';
+  static const String savedPlayersAddHint = 'اسم جدید...';
+  static const String savedPlayersFull = 'حداکثر ۱۰ نفر ذخیره می‌شن';
+  static const String savedPlayersDuplicate = 'این اسم قبلاً ذخیره شده';
+  static const String savedPlayerAdded = 'اسم ذخیره شد';
   static const String editName = 'ویرایش اسم';
   static const String about = 'درباره‌ی دنگی';
+  static const String madeBy = 'ساخته شده توسط مازیار کلاگر';
   static const String aboutText =
       'دنگی یک اپ آفلاین برای انتخاب تصادفی کسی است که باید حساب را بدهد. '
       'همه‌ی اطلاعات روی همین گوشی ذخیره می‌شود و اپ به اینترنت نیازی ندارد.';

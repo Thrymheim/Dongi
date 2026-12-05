@@ -7,14 +7,25 @@ import 'storage_provider.dart';
 class SavedPlayersNotifier extends StateNotifier<List<String>> {
   SavedPlayersNotifier(this._storage) : super(_storage.savedPlayers);
 
+  /// سقف اسم‌های ذخیره‌شده
+  static const int maxSavedPlayers = 10;
+
   final StorageService _storage;
 
-  Future<void> add(String name) async {
+  /// true یعنی اسم ذخیره شد؛ false یعنی خالی/تکراری بود یا سقف پر است
+  Future<bool> add(String name) async {
     final String trimmed = name.trim();
-    if (trimmed.isEmpty || state.contains(trimmed)) return;
+    if (trimmed.isEmpty) return false;
+    if (state.length >= maxSavedPlayers) return false;
+    if (state.any(
+      (String item) => item.toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return false;
+    }
     final List<String> next = <String>[...state, trimmed];
     await _storage.setSavedPlayers(next);
     state = next;
+    return true;
   }
 
   Future<void> remove(String name) async {
@@ -25,6 +36,7 @@ class SavedPlayersNotifier extends StateNotifier<List<String>> {
   }
 
   Future<void> rename(String oldName, String newName) async {
+    if (newName.trim() == oldName) return;
     final String trimmed = newName.trim();
     if (trimmed.isEmpty) return;
     final List<String> next = state
