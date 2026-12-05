@@ -319,8 +319,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   TextField(
                     controller: _amountController,
                     keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹,،٫]')),
+                    inputFormatters: const <TextInputFormatter>[
+                      ThousandsInputFormatter(),
                     ],
                     decoration: const InputDecoration(
                       labelText: AppStrings.amountLabel,

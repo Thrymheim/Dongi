@@ -5,7 +5,7 @@
 خروجی‌ها:
   assets/icon/icon.png             آیکون ۱۰۲۴ با گوشه‌های شفاف
   assets/icon/icon_foreground.png  لایه‌ی جلویی آیکون آداپتیو (۸۲٪ کادر، شفاف)
-  assets/icon/icon_background.png  پس‌زمینه‌ی آیکون آداپتیو (رنگ گوشه‌ی تصویر)
+  assets/icon/icon_background.png  پس‌زمینه‌ی آیکون آداپتیو (بنفش ثابت)
   assets/icon/splash_logo.png      لوگوی اسپلش ۸۰٪ کادر
   assets/icon/splash_logo_android12.png  نسخه‌ی اندروید ۱۲ (۵۸٪ کادر)
 
@@ -22,6 +22,10 @@ ICONS = ROOT / "assets" / "icon"
 SOURCE = ICONS / "icon_source.png"
 SIZE = 1024
 WHITE_THRESHOLD = 242
+# بنفش تیره‌ی برند؛ پس‌زمینه‌ی آیکون آداپتیو و اسپلش یکدست می‌ماند
+BACKGROUND = (0x2C, 0x01, 0x62)
+# نسبت کادر لایه‌ی جلویی آیکون آداپتیو (بیشتر از این، حلقه‌ی طلایی زیر ماسک لانچر بریده می‌شود)
+FOREGROUND_RATIO = 0.72
 
 
 def remove_white_background(image: Image.Image) -> Image.Image:
@@ -79,26 +83,6 @@ def square_crop(image: Image.Image) -> Image.Image:
     return canvas
 
 
-def background_color(art: Image.Image) -> tuple:
-    """میانگین چند نقطه از پس‌زمینه‌ی خود آیکون (نه لبه‌های پرنور)."""
-    width, height = art.size
-    pixels = art.load()
-    points = [(0.25, 0.2), (0.75, 0.2), (0.12, 0.5), (0.88, 0.5), (0.5, 0.1)]
-    total = [0, 0, 0]
-    count = 0
-    for x_ratio, y_ratio in points:
-        pixel = pixels[int(width * x_ratio), int(height * y_ratio)]
-        if pixel[3] < 200:
-            continue
-        total[0] += pixel[0]
-        total[1] += pixel[1]
-        total[2] += pixel[2]
-        count += 1
-    if count == 0:
-        return pixels[width // 2, height // 2]
-    return (total[0] // count, total[1] // count, total[2] // count, 255)
-
-
 def paste_scaled(canvas: Image.Image, art: Image.Image, ratio: float) -> None:
     target = int(canvas.width * ratio)
     scaled = art.resize((target, target), Image.LANCZOS)
@@ -123,12 +107,10 @@ def main() -> None:
     icon.save(ICONS / "icon.png")
 
     foreground = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    paste_scaled(foreground, art, 0.82)
+    paste_scaled(foreground, art, FOREGROUND_RATIO)
     foreground.save(ICONS / "icon_foreground.png")
 
-    # رنگ پس‌زمینه از نزدیک‌ترین پیکسل مات به گوشه‌ی تصویر گرفته می‌شود تا آیکون آداپتیو یکدست بماند
-    sample = background_color(art)
-    background = Image.new("RGBA", (SIZE, SIZE), (sample[0], sample[1], sample[2], 255))
+    background = Image.new("RGBA", (SIZE, SIZE), (*BACKGROUND, 255))
     background.save(ICONS / "icon_background.png")
 
     splash = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
@@ -139,7 +121,11 @@ def main() -> None:
     paste_scaled(splash12, art, 0.58)
     splash12.save(ICONS / "splash_logo_android12.png")
 
-    print(f"آیکون‌ها ساخته شدند. رنگ پس‌زمینه: #{sample[0]:02X}{sample[1]:02X}{sample[2]:02X}")
+    # پیام انگلیسی است تا در کنسول ویندوز (cp1252) خطای یونیکد ندهد
+    print(
+        "Icons generated. Background: "
+        f"#{BACKGROUND[0]:02X}{BACKGROUND[1]:02X}{BACKGROUND[2]:02X}"
+    )
 
 
 if __name__ == "__main__":

@@ -74,8 +74,17 @@ flutter build apk --release
 # خروجی: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-این نسخه با کلید دیباگ امضا می‌شود؛ برای انتشار در گوگل‌پلی باید کلید اختصاصی خودت را
-در `android/app/build.gradle.kts` تنظیم کنی.
+اگر فایل `android/key.properties` وجود داشته باشد، خروجی با کلید انتشار امضا می‌شود؛
+وگرنه با کلید دیباگ. ساختار `key.properties`:
+
+```properties
+storeFile=مسیر فایل jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+این فایل و فایل `.jks` در `.gitignore` هستند و نباید در مخزن قرار بگیرند.
 
 ### آیکون و اسپلش
 
@@ -97,8 +106,8 @@ dart run flutter_native_splash:create # اسپلش اندروید ۱۲ و نسخ
 | `assets/icon/splash_logo_android12.png` | لوگوی اسپلش برای اندروید ۱۲ به بالا (حاشیه‌ی بیشتر) |
 
 همه‌ی این فایل‌ها با `python tool/make_icons.py` از `icon_source.png` ساخته می‌شوند:
-سفیدی و شفافیت گوشه‌ها تمیز می‌شود، آیکون مربع ۱۰۲۴، لایه‌ی آداپتیو با ۸۲٪ کادر
-و لوگوی اسپلش تولید می‌شود. سپس `dart run flutter_launcher_icons` و
+سفیدی و شفافیت گوشه‌ها تمیز می‌شود، آیکون مربع ۱۰۲۴، لایه‌ی آداپتیو با ۷۲٪ کادر
+و لوگوی اسپلش (روی پس‌زمینه‌ی `#2C0162`) تولید می‌شود. سپس `dart run flutter_launcher_icons` و
 `dart run flutter_native_splash:create` فایل‌های `android/app/src/main/res` را می‌سازند.
 
 ### تست‌ها
@@ -205,9 +214,11 @@ test/                          تست‌های واحد و ویجت
 
 ---
 
-## باقی‌مانده
+## فایل‌های انتشار
 
-- کلید امضای اختصاصی برای انتشار در گوگل‌پلی و ساخت `flutter build appbundle --release`
+- APK امضاشده: `build/app/outputs/flutter-apk/app-release.apk`
+- آیکون آماده‌ی آپلود در استورها: `store/dongi-icon-1024.png` (مربع ۱۰۲۴×۱۰۲۴، بدون شفافیت)
+- متن توضیحات فروشگاه: `store/myket-description.md`
 
 ## مجوز فونت
 

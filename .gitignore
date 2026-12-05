@@ -41,3 +41,6 @@ Thumbs.db
 
 # پیوست‌های چت
 .cloud-attachments/
+
+# نسخه‌های قبلی تصاویر (فقط بکاپ محلی)
+assets/icon/*_previous.png
