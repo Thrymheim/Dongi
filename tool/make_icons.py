@@ -25,11 +25,11 @@ WHITE_THRESHOLD = 242
 
 
 def remove_white_background(image: Image.Image) -> Image.Image:
-    """سفیدی متصل به لبه‌ی تصویر را شفاف می‌کند (گوشه‌های گرد)."""
+    """سفیدی متصل به لبه را شفاف می‌کند و شفافیت موجود تصویر را نگه می‌دارد."""
     image = image.convert("RGBA")
     width, height = image.size
     pixels = image.load()
-    alpha = Image.new("L", (width, height), 255)
+    alpha = image.getchannel("A").copy()
     alpha_pixels = alpha.load()
     visited = bytearray(width * height)
     queue = deque()
@@ -67,7 +67,8 @@ def remove_white_background(image: Image.Image) -> Image.Image:
 
 
 def square_crop(image: Image.Image) -> Image.Image:
-    box = image.getbbox()
+    # کادر بر اساس کانال آلفا محاسبه می‌شود تا پیکسل‌های شفاف نادیده گرفته شوند
+    box = image.getchannel("A").getbbox()
     if box is None:
         raise SystemExit("تصویر ورودی خالی است؛ assets/icon/icon_source.png را بررسی کن")
     image = image.crop(box)
@@ -76,6 +77,26 @@ def square_crop(image: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     canvas.paste(image, ((side - width) // 2, (side - height) // 2), image)
     return canvas
+
+
+def background_color(art: Image.Image) -> tuple:
+    """میانگین چند نقطه از پس‌زمینه‌ی خود آیکون (نه لبه‌های پرنور)."""
+    width, height = art.size
+    pixels = art.load()
+    points = [(0.25, 0.2), (0.75, 0.2), (0.12, 0.5), (0.88, 0.5), (0.5, 0.1)]
+    total = [0, 0, 0]
+    count = 0
+    for x_ratio, y_ratio in points:
+        pixel = pixels[int(width * x_ratio), int(height * y_ratio)]
+        if pixel[3] < 200:
+            continue
+        total[0] += pixel[0]
+        total[1] += pixel[1]
+        total[2] += pixel[2]
+        count += 1
+    if count == 0:
+        return pixels[width // 2, height // 2]
+    return (total[0] // count, total[1] // count, total[2] // count, 255)
 
 
 def paste_scaled(canvas: Image.Image, art: Image.Image, ratio: float) -> None:
@@ -105,8 +126,8 @@ def main() -> None:
     paste_scaled(foreground, art, 0.82)
     foreground.save(ICONS / "icon_foreground.png")
 
-    # رنگ پس‌زمینه از گوشه‌ی بالای تصویر نمونه‌برداری می‌شود تا آیکون آداپتیو یکدست بماند
-    sample = art.getpixel((SIZE // 2, int(SIZE * 0.02)))
+    # رنگ پس‌زمینه از نزدیک‌ترین پیکسل مات به گوشه‌ی تصویر گرفته می‌شود تا آیکون آداپتیو یکدست بماند
+    sample = background_color(art)
     background = Image.new("RGBA", (SIZE, SIZE), (sample[0], sample[1], sample[2], 255))
     background.save(ICONS / "icon_background.png")
 

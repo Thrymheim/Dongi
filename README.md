@@ -89,11 +89,17 @@ dart run flutter_native_splash:create # اسپلش اندروید ۱۲ و نسخ
 
 | فایل | کاربرد |
 |---|---|
-| `assets/icon/icon.png` | آیکون اصلی ۱۰۲۴×۱۰۲۴ (چرخ روی پس‌زمینه‌ی `#6C4DF6`) |
+| `assets/icon/icon_source.png` | تصویر مرجع طراحی (مربع، شفاف بیرون گوشه‌های گرد) |
+| `assets/icon/icon.png` | آیکون اصلی ۱۰۲۴×۱۰۲۴ |
+| `assets/icon/icon_background.png` | پس‌زمینه‌ی آیکون آداپتیو (رنگ `#2C0162` هماهنگ با آیکون) |
 | `assets/icon/icon_foreground.png` | لایه‌ی جلویی آیکون آداپتیو اندروید |
 | `assets/icon/splash_logo.png` | لوگوی اسپلش |
 | `assets/icon/splash_logo_android12.png` | لوگوی اسپلش برای اندروید ۱۲ به بالا (حاشیه‌ی بیشتر) |
-| `assets/icon/icon_master.png` | تصویر مرجع تولیدشده |
+
+همه‌ی این فایل‌ها با `python tool/make_icons.py` از `icon_source.png` ساخته می‌شوند:
+سفیدی و شفافیت گوشه‌ها تمیز می‌شود، آیکون مربع ۱۰۲۴، لایه‌ی آداپتیو با ۸۲٪ کادر
+و لوگوی اسپلش تولید می‌شود. سپس `dart run flutter_launcher_icons` و
+`dart run flutter_native_splash:create` فایل‌های `android/app/src/main/res` را می‌سازند.
 
 ### تست‌ها
 
