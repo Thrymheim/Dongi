@@ -1,0 +1,71 @@
+# رفع هشدار Play Protect برای دنگی
+
+## این هشدار چیست؟
+
+دیالوگ «App blocked to protect your device / Play Protect hasn't seen an app from this
+developer before» یعنی گوگل این برنامه یا کلید امضای آن را قبلاً ندیده است. این هشدار
+برای تقریباً همه‌ی اولین نسخه‌های برنامه‌هایی که بیرون از گوگل‌پلی توزیع می‌شوند
+دیده می‌شود و به معنی شناسایی بدافزار نیست؛ خود دیالوگ گزینه‌ی «Install anyway» دارد.
+
+مشخصات نسخه‌ی ارسالی به مایکت (برای درج در فرم‌ها):
+
+| مورد | مقدار |
+|---|---|
+| Package name | `ir.maziarkalagar.dongi` |
+| Version | `1.0.0` (versionCode 1) |
+| SHA-256 گواهی امضا | `97056AA2AB4F36DD825BC18D357A2884267CC08C5715DAC53BC90E09C7318CE4` |
+| SHA-1 گواهی امضا | `15806F3D1E46F68BE84E4918C087FBF403F9826C` |
+| امضا | APK Signature Scheme v2، تک‌امضا، کلید انتشار (نه دیباگ) |
+| minSdk / targetSdk | 24 / 36 |
+| مجوزها | فقط `WRITE_EXTERNAL_STORAGE` و `READ_EXTERNAL_STORAGE` با `maxSdkVersion=29` (ذخیره‌ی کارت نتیجه در گالری) — بدون اینترنت، دوربین، موقعیت، مخاطبین، SMS |
+
+## کارهایی که باید انجام شود
+
+1. روی گوشی تست، در همان دیالوگ «Install anyway» را بزن تا برنامه نصب شود؛ بعد از نصب
+   در Google Play → Play Protect → Scan/اسکن، اجازه بده نسخه به گوگل ارسال و اسکن شود.
+2. فرم تجدیدنظر Play Protect را پر کن: <https://support.google.com/googleplay/android-developer/contact/protectappeals>
+   (با حساب گوگل؛ پاسخ‌ها فقط انگلیسی است — متن پایین را بچسبان و لینک APK از ریلیز
+   گیت‌هاب یا فایل APK را ضمیمه کن.)
+3. اگر بعد از چند روز جوابی نیامد یا هشدار ماند، مطمئن‌ترین راه بلندمدت این است که
+   برنامه در Google Play (حتی internal/closed testing) ثبت شود تا گوگل توسعه‌دهنده و
+   کلید امضا را بشناسد. از ژانویه ۲۰۲۷ هم برای توزیع بیرون از پلی، ثبت هویت
+   توسعه‌دهنده (Android Developer Verification) الزامی می‌شود.
+
+## متن انگلیسی درخواست تجدیدنظر
+
+> Hello,
+>
+> I am the developer of the Android app "Dongi" (package name:
+> `ir.maziarkalagar.dongi`, version 1.0.0, versionCode 1), a small offline utility
+> that randomly picks which friend pays the bill at a gathering. Users install it
+> from third-party stores (Myket) and it shows the Play Protect warning "Play
+> Protect hasn't seen an app from this developer before", which blocks the
+> install for users who do not tap "Install anyway".
+>
+> About the app:
+> - It is fully offline: the release manifest does not request the INTERNET
+>   permission, and the app contains no networking, billing, advertising or
+>   analytics SDKs.
+> - All user data (player names, game history, settings) is stored locally in the
+>   app's private storage; nothing is collected, transmitted or shared.
+> - The only permissions declared are WRITE_EXTERNAL_STORAGE and
+>   READ_EXTERNAL_STORAGE, both limited to `maxSdkVersion="29"`, and they are used
+>   solely to save a generated share image ("result card") to the user's gallery
+>   on Android 10 and lower. No gallery files are read. On Android 11+ no storage
+>   permission is requested at all.
+> - It requests no SMS, call log, accessibility, notification-listener, location,
+>   camera, microphone or contacts permissions, and there is no dynamically
+>   loaded code.
+> - It is signed with a dedicated release key (APK Signature Scheme v2), not a
+>   debug key. Certificate SHA-256:
+>   97056AA2AB4F36DD825BC18D357A2884267CC08C5715DAC53BC90E09C7318CE4
+> - targetSdkVersion is 36 and minSdkVersion is 24.
+>
+> The app follows the Mobile Unwanted Software principles and is not a
+> Potentially Harmful Application. I would be grateful if you could verify the
+> build and clear the Play Protect warning so that it can be distributed through
+> a legitimate third-party store.
+>
+> APK: <link to the signed APK>
+>
+> Thank you.
