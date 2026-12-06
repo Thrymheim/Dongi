@@ -104,6 +104,10 @@ void main() {
       expect(copy.participants.length, 2);
       expect(copy.participants.first.share, bill.participants.first.share);
       expect(copy.participants.first.id, bill.participants.first.id);
+      expect(copy.syncToken, isNull);
+
+      final SplitBill linked = bill.copyWith(syncToken: 'abc123');
+      expect(SplitBill.fromJson(linked.toJson()).syncToken, 'abc123');
     });
   });
 }

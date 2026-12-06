@@ -110,8 +110,9 @@ class AppStrings {
   static const String about = 'درباره‌ی دنگی';
   static const String madeBy = 'ساخته شده توسط مازیار کلاگر';
   static const String aboutText =
-      'دنگی یک اپ آفلاین برای انتخاب تصادفی کسی است که باید حساب را بدهد. '
-      'همه‌ی اطلاعات روی همین گوشی ذخیره می‌شود و اپ به اینترنت نیازی ندارد.';
+      'دنگی برای انتخاب تصادفی کسی است که باید حساب را بدهد و برای تقسیم دنگ '
+      'دورهمی. همه‌ی اطلاعات روی همین گوشی ذخیره می‌شود؛ اینترنت فقط وقتی '
+      'لازم است که برای دنگ مشترک لینک بسازی.';
   static const String version = 'نسخه';
   static const String appVersion = '۱.۱.۰';
   static const String nameUpdated = 'اسم ویرایش شد';
@@ -149,12 +150,23 @@ class AppStrings {
   static const String splitTrackingSaved = 'شماره پیگیری ذخیره شد';
   static const String splitClearTracking = 'پاک کردن';
   static const String splitShareButton = 'فرستادن برای دوستان';
+  static const String splitSyncCreate = 'ساختن لینک و فرستادن';
+  static const String splitSyncSendLink = 'فرستادن لینک';
+  static const String splitSyncRefresh = 'بروزرسانی وضعیت';
+  static const String splitSyncCopyLink = 'کپی لینک';
+  static const String splitSyncLinkCopied = 'لینک کپی شد';
+  static const String splitSyncError = 'ساخت لینک ممکن نشد؛ اتصال اینترنت را چک کن';
+  static const String splitSyncOffline = 'به‌روزرسانی نشد؛ اتصال اینترنت را چک کن';
+  static const String splitSyncNote =
+      'با این لینک، تیک‌ها و شماره پیگیری‌ها بین همه همگام می‌شود. بدون اینترنت، '
+      'تغییرها فقط روی همین گوشی می‌مانند.';
   static const String splitShareSubject = 'دنگ مشترک';
   static const String splitDelete = 'حذف دنگ';
   static const String splitDeleteConfirm =
       'این دنگ و وضعیت پرداخت‌هاش حذف بشه؟ این کار برگشت‌پذیر نیست.';
   static const String splitOfflineNote =
-      'وضعیت پرداخت‌ها فقط روی همین گوشی ذخیره می‌شود.';
+      'بدون لینک، وضعیت پرداخت‌ها فقط روی همین گوشی ذخیره می‌شود. برای همگام شدن '
+      'با بقیه، لینک بساز.';
 
   static String playerCount(int count) => '${formatNumber(count)} $playerCountLabel';
   static String roundNumber(int round) => '$roundTitle ${formatNumber(round)}';

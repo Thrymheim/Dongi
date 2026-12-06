@@ -54,6 +54,30 @@ class SplitBillsNotifier extends StateNotifier<List<SplitBill>> {
   Future<void> remove(String billId) => _save(
         state.where((SplitBill bill) => bill.id != billId).toList(),
       );
+
+  /// ثبت کد لینک ساخته‌شده روی سرور
+  Future<void> setSyncToken(String billId, String token) => _update(
+        billId,
+        (SplitBill bill) => bill.copyWith(syncToken: token),
+      );
+
+  /// ادغام وضعیتی که از سرور آمده؛ فقط تازه‌ترین تغییر هر نفر اعمال می‌شود
+  Future<void> applyRemote(
+    String billId,
+    List<SplitParticipant> participants,
+  ) =>
+      _update(
+        billId,
+        (SplitBill bill) => bill.mergeWith(
+          SplitBill(
+            id: bill.id,
+            title: bill.title,
+            total: bill.total,
+            date: bill.date,
+            participants: participants,
+          ),
+        ),
+      );
 }
 
 final StateNotifierProvider<SplitBillsNotifier, List<SplitBill>>

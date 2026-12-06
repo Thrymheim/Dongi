@@ -40,5 +40,11 @@ String splitShareMessage(SplitBill bill) {
   return buffer.toString();
 }
 
+/// پیام ارسال لینک برای اعضای گروه
+String splitLinkMessage(SplitBill bill, String link) =>
+    '${splitShareMessage(bill)}\n\n'
+    'این لینک رو باز کن، اسم خودت رو تیک بزن و اگر پرداخت کردی شماره پیگیری رو '
+    'کنارش بذار:\n$link';
+
 /// موضوع پیام اشتراک‌گذاری
 String splitShareSubject(SplitBill bill) => '${AppStrings.splitShareSubject} — ${bill.title}';

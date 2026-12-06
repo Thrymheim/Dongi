@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- همگام‌سازی لینک دنگ مشترک -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- ذخیره‌ی کارت نتیجه در گالری؛ اندروید ۱۰ به بعد به مجوز نیاز ندارد -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

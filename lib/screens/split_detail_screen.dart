@@ -1,4 +1,6 @@
-// جزئیات یک دنگ مشترک: چک‌لیست پرداخت، شماره پیگیری و اشتراک‌گذاری
+// جزئیات یک دنگ مشترک: چک‌لیست پرداخت، شماره پیگیری و لینک اشتراکی
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,28 +8,139 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/split_bill.dart';
 import '../providers/split_bills_provider.dart';
+import '../services/split_sync_service.dart';
 import '../utils/format.dart';
 import '../utils/jalali.dart';
 import '../utils/split_messages.dart';
 import '../utils/strings.dart';
 
-class SplitDetailScreen extends ConsumerWidget {
+class SplitDetailScreen extends ConsumerStatefulWidget {
   const SplitDetailScreen({super.key, required this.billId});
 
   final String billId;
 
-  Future<void> _share(SplitBill bill) async {
+  @override
+  ConsumerState<SplitDetailScreen> createState() => _SplitDetailScreenState();
+}
+
+class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
+  static const SplitSyncService _sync = SplitSyncService();
+  static const Duration _refreshEvery = Duration(seconds: 15);
+
+  Timer? _timer;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_refreshEvery, (_) => _refresh(silent: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh(silent: true));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  SplitBill? _current() {
+    for (final SplitBill bill in ref.read(splitBillsProvider)) {
+      if (bill.id == widget.billId) return bill;
+    }
+    return null;
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  /// گرفتن وضعیت تازه از سرور و ادغام با نسخه‌ی محلی
+  Future<void> _refresh({bool silent = false}) async {
+    final SplitBill? bill = _current();
+    final String? token = bill?.syncToken;
+    if (bill == null || token == null) return;
+
+    try {
+      final List<SplitParticipant> participants =
+          await _sync.fetchParticipants(token);
+      await ref
+          .read(splitBillsProvider.notifier)
+          .applyRemote(bill.id, participants);
+    } catch (_) {
+      if (!silent) _toast(AppStrings.splitSyncOffline);
+    }
+  }
+
+  /// ساختن لینک روی سرور و باز کردن پنجره‌ی اشتراک‌گذاری
+  Future<void> _createLink(SplitBill bill) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final String token = await _sync.publish(bill);
+      await ref.read(splitBillsProvider.notifier).setSyncToken(bill.id, token);
+      if (!mounted) return;
+      await _shareLink(bill, token);
+    } catch (_) {
+      _toast(AppStrings.splitSyncError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _shareLink(SplitBill bill, String token) async {
     await Share.share(
-      splitShareMessage(bill),
+      splitLinkMessage(bill, _sync.linkFor(token)),
       subject: splitShareSubject(bill),
     );
   }
 
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
+  Future<void> _copyLink(String token) async {
+    await Clipboard.setData(ClipboardData(text: _sync.linkFor(token)));
+    _toast(AppStrings.splitSyncLinkCopied);
+  }
+
+  /// فرستادن تغییر یک نفر به سرور
+  Future<void> _push(
     SplitBill bill,
+    String participantId, {
+    bool? paid,
+    String? tracking,
+    bool trackingChanged = false,
+  }) async {
+    final String? token = bill.syncToken;
+    if (token == null) return;
+
+    try {
+      final List<SplitParticipant> participants = await _sync.updateParticipant(
+        token,
+        participantId,
+        paid: paid,
+        tracking: tracking,
+        trackingChanged: trackingChanged,
+      );
+      await ref
+          .read(splitBillsProvider.notifier)
+          .applyRemote(bill.id, participants);
+    } catch (_) {
+      _toast(AppStrings.splitSyncOffline);
+    }
+  }
+
+  Future<void> _togglePaid(
+    SplitBill bill,
+    SplitParticipant participant,
+    bool paid,
   ) async {
+    await ref
+        .read(splitBillsProvider.notifier)
+        .setPaid(bill.id, participant.id, paid);
+    await _push(bill, participant.id, paid: paid);
+  }
+
+  Future<void> _delete(SplitBill bill) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -48,13 +161,11 @@ class SplitDetailScreen extends ConsumerWidget {
     if (confirmed != true) return;
 
     await ref.read(splitBillsProvider.notifier).remove(bill.id);
-    if (context.mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop();
   }
 
   /// پنجره‌ی ثبت شماره پیگیری بانکی
   Future<void> _editTracking(
-    BuildContext context,
-    WidgetRef ref,
     SplitBill bill,
     SplitParticipant participant,
   ) async {
@@ -81,7 +192,7 @@ class SplitDetailScreen extends ConsumerWidget {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext)
-                .pop(const _TrackingResult(null)),
+                .pop(const _TrackingResult(null, clear: true)),
             child: const Text(AppStrings.splitClearTracking),
           ),
           TextButton(
@@ -104,21 +215,25 @@ class SplitDetailScreen extends ConsumerWidget {
     await ref
         .read(splitBillsProvider.notifier)
         .setTracking(bill.id, participant.id, result.value);
-    if (context.mounted && result.value != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.splitTrackingSaved)),
-      );
+    if (!result.clear && result.value != null) {
+      _toast(AppStrings.splitTrackingSaved);
     }
+    await _push(
+      bill,
+      participant.id,
+      tracking: result.value,
+      trackingChanged: true,
+    );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final List<SplitBill> bills = ref.watch(splitBillsProvider);
 
     SplitBill? found;
     for (final SplitBill bill in bills) {
-      if (bill.id == billId) {
+      if (bill.id == widget.billId) {
         found = bill;
         break;
       }
@@ -130,13 +245,20 @@ class SplitDetailScreen extends ConsumerWidget {
     final JalaliDate date = JalaliDate.fromDateTime(bill.date);
     final double progress =
         bill.peopleCount == 0 ? 0 : bill.paidCount / bill.peopleCount;
+    final String? token = bill.syncToken;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.splitDetailTitle),
+        title: const Text(AppStrings.splitDetailTitle),
         actions: <Widget>[
+          if (token != null)
+            IconButton(
+              onPressed: _busy ? null : () => _refresh(),
+              icon: const Icon(Icons.sync_rounded),
+              tooltip: AppStrings.splitSyncRefresh,
+            ),
           IconButton(
-            onPressed: () => _delete(context, ref, bill),
+            onPressed: () => _delete(bill),
             icon: Icon(Icons.delete_outline_rounded, color: scheme.error),
             tooltip: AppStrings.splitDelete,
           ),
@@ -146,6 +268,14 @@ class SplitDetailScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: <Widget>[
+            if (_busy) ...<Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: const LinearProgressIndicator(minHeight: 3),
+              ),
+              const SizedBox(height: 12),
+            ],
+
             // خلاصه
             Card(
               child: Padding(
@@ -229,6 +359,44 @@ class SplitDetailScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    if (token != null) ...<Widget>[
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              Icons.link_rounded,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _sync.linkFor(token),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color:
+                                      scheme.onSurface.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _copyLink(token),
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: AppStrings.splitSyncCopyLink,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -261,12 +429,12 @@ class SplitDetailScreen extends ConsumerWidget {
                     if (i > 0) const Divider(height: 1),
                     _ParticipantTile(
                       participant: bill.participants[i],
-                      onToggle: (bool paid) => ref
-                          .read(splitBillsProvider.notifier)
-                          .setPaid(bill.id, bill.participants[i].id, paid),
+                      onToggle: (bool paid) => _togglePaid(
+                        bill,
+                        bill.participants[i],
+                        paid,
+                      ),
                       onEditTracking: () => _editTracking(
-                        context,
-                        ref,
                         bill,
                         bill.participants[i],
                       ),
@@ -277,14 +445,30 @@ class SplitDetailScreen extends ConsumerWidget {
             ),
 
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: () => _share(bill),
-              icon: const Icon(Icons.ios_share_rounded),
-              label: const Text(AppStrings.splitShareButton),
-            ),
+            if (token == null)
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _createLink(bill),
+                icon: const Icon(Icons.link_rounded),
+                label: const Text(AppStrings.splitSyncCreate),
+              )
+            else ...<Widget>[
+              FilledButton.icon(
+                onPressed: () => _shareLink(bill, token),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: const Text(AppStrings.splitSyncSendLink),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _refresh(),
+                icon: const Icon(Icons.sync_rounded),
+                label: const Text(AppStrings.splitSyncRefresh),
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
-              AppStrings.splitOfflineNote,
+              token == null
+                  ? AppStrings.splitOfflineNote
+                  : AppStrings.splitSyncNote,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11.5,
@@ -300,9 +484,10 @@ class SplitDetailScreen extends ConsumerWidget {
 }
 
 class _TrackingResult {
-  const _TrackingResult(this.value);
+  const _TrackingResult(this.value, {this.clear = false});
 
   final String? value;
+  final bool clear;
 }
 
 class _MiniStat extends StatelessWidget {

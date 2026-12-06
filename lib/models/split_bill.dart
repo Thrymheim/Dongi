@@ -17,6 +17,9 @@ List<int> splitAmount(int total, int count) {
   );
 }
 
+DateTime? _parseDate(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
+
 /// یک نفر در صورتحساب مشترک
 class SplitParticipant {
   const SplitParticipant({
@@ -26,6 +29,7 @@ class SplitParticipant {
     this.paid = false,
     this.trackingNo,
     this.paidAt,
+    this.updatedAt,
   });
 
   final String id;
@@ -43,19 +47,47 @@ class SplitParticipant {
   /// زمان تیک خوردن پرداخت
   final DateTime? paidAt;
 
-  SplitParticipant copyWith({
-    bool? paid,
-    DateTime? paidAt,
-    bool clearPaidAt = false,
-  }) =>
-      SplitParticipant(
+  /// آخرین تغییر؛ برای ادغام کدهایی که از گوشی دیگران می‌آید
+  final DateTime? updatedAt;
+
+  /// نسخه‌ی این نفر با وضعیت پرداخت جدید
+  SplitParticipant withPayment(bool paid) => SplitParticipant(
         id: id,
         name: name,
         share: share,
-        paid: paid ?? this.paid,
+        paid: paid,
         trackingNo: trackingNo,
-        paidAt: clearPaidAt ? null : (paidAt ?? this.paidAt),
+        paidAt: paid ? DateTime.now() : null,
+        updatedAt: DateTime.now(),
       );
+
+  /// نسخه‌ی این نفر با شماره پیگیری جدید (خالی یعنی پاک کردن)
+  SplitParticipant withTracking(String? trackingNo) {
+    final String trimmed = (trackingNo ?? '').trim();
+    return SplitParticipant(
+      id: id,
+      name: name,
+      share: share,
+      paid: paid,
+      trackingNo: trimmed.isEmpty ? null : trimmed,
+      paidAt: paidAt,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  /// آیا این نسخه از نسخه‌ی دیگر تازه‌تر است؟
+  ///
+  /// اگر زمان تغییر نداشته باشند، تیک خورده بر تیک‌نخورده و شماره‌ی موجود بر
+  /// شماره‌ی خالی اولویت دارد.
+  bool isNewerThan(SplitParticipant other) {
+    final DateTime mine =
+        updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+    final DateTime theirs =
+        other.updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+    if (mine != theirs) return mine.isAfter(theirs);
+    if (paid != other.paid) return paid;
+    return trackingNo != null && other.trackingNo == null;
+  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
@@ -64,21 +96,21 @@ class SplitParticipant {
         'paid': paid,
         'tracking': trackingNo,
         'paidAt': paidAt?.toIso8601String(),
+        'updatedAt': updatedAt?.toIso8601String(),
       };
 
-  factory SplitParticipant.fromJson(Map<String, dynamic> json) =>
-      SplitParticipant(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        share: (json['share'] as num?)?.toInt() ?? 0,
-        paid: json['paid'] as bool? ?? false,
-        trackingNo: (json['tracking'] as String?)?.trim().isEmpty ?? true
-            ? null
-            : (json['tracking'] as String?)?.trim(),
-        paidAt: (json['paidAt'] as String?) == null
-            ? null
-            : DateTime.tryParse(json['paidAt'] as String),
-      );
+  factory SplitParticipant.fromJson(Map<String, dynamic> json) {
+    final String? tracking = (json['tracking'] as String?)?.trim();
+    return SplitParticipant(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      share: (json['share'] as num?)?.toInt() ?? 0,
+      paid: json['paid'] as bool? ?? false,
+      trackingNo: (tracking == null || tracking.isEmpty) ? null : tracking,
+      paidAt: _parseDate(json['paidAt']),
+      updatedAt: _parseDate(json['updatedAt']),
+    );
+  }
 }
 
 /// یک صورتحساب مشترک (دنگ)
@@ -89,6 +121,7 @@ class SplitBill {
     required this.total,
     required this.date,
     required this.participants,
+    this.syncToken,
   });
 
   final String id;
@@ -103,6 +136,9 @@ class SplitBill {
   final DateTime date;
 
   final List<SplitParticipant> participants;
+
+  /// کد لینک اشتراکی؛ null یعنی هنوز لینک ساخته نشده
+  final String? syncToken;
 
   factory SplitBill.create({
     required String title,
@@ -160,25 +196,24 @@ class SplitBill {
   /// وقتی باقی‌مانده‌ی تقسیم باعث می‌شود سهم‌ها یک تومان فرق کنند
   bool get evenShares => minShare == maxShare;
 
-  SplitBill copyWith({List<SplitParticipant>? participants}) => SplitBill(
+  SplitBill copyWith({
+    List<SplitParticipant>? participants,
+    String? syncToken,
+  }) =>
+      SplitBill(
         id: id,
         title: title,
         total: total,
         date: date,
         participants: participants ?? this.participants,
+        syncToken: syncToken ?? this.syncToken,
       );
 
   /// تیک زدن یا برداشتن تیک پرداخت یک نفر
   SplitBill setPaid(String participantId, bool paid) => copyWith(
         participants: <SplitParticipant>[
           for (final SplitParticipant p in participants)
-            p.id == participantId
-                ? p.copyWith(
-                    paid: paid,
-                    paidAt: paid ? DateTime.now() : null,
-                    clearPaidAt: !paid,
-                  )
-                : p,
+            p.id == participantId ? p.withPayment(paid) : p,
         ],
       );
 
@@ -187,21 +222,31 @@ class SplitBill {
       copyWith(
         participants: <SplitParticipant>[
           for (final SplitParticipant p in participants)
-            if (p.id == participantId)
-              SplitParticipant(
-                id: p.id,
-                name: p.name,
-                share: p.share,
-                paid: p.paid,
-                trackingNo: (trackingNo ?? '').trim().isEmpty
-                    ? null
-                    : trackingNo!.trim(),
-                paidAt: p.paidAt,
-              )
-            else
-              p,
+            p.id == participantId ? p.withTracking(trackingNo) : p,
         ],
       );
+
+  /// ادغام وضعیتی که از گوشی دیگران آمده با نسخه‌ی خودمان
+  ///
+  /// عنوان، مبلغ و تاریخ همین نسخه می‌ماند و برای هر نفر تازه‌ترین تغییر
+  /// (بر اساس زمان ویرایش) انتخاب می‌شود.
+  SplitBill mergeWith(SplitBill incoming) {
+    final Map<String, SplitParticipant> theirs = <String, SplitParticipant>{
+      for (final SplitParticipant p in incoming.participants) p.id: p,
+    };
+
+    return copyWith(
+      participants: <SplitParticipant>[
+        for (final SplitParticipant p in participants)
+          if (theirs[p.id] == null)
+            p
+          else if (theirs[p.id]!.isNewerThan(p))
+            theirs[p.id]!
+          else
+            p,
+      ],
+    );
+  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
@@ -210,17 +255,19 @@ class SplitBill {
         'date': date.toIso8601String(),
         'participants':
             participants.map((SplitParticipant p) => p.toJson()).toList(),
+        'syncToken': syncToken,
       };
 
   factory SplitBill.fromJson(Map<String, dynamic> json) => SplitBill(
         id: json['id'] as String,
         title: json['title'] as String? ?? AppStrings.splitDefaultTitle,
         total: (json['total'] as num?)?.toInt() ?? 0,
-        date: DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
+        date: _parseDate(json['date']) ?? DateTime.now(),
         participants: <SplitParticipant>[
           for (final dynamic item
               in (json['participants'] as List<dynamic>? ?? const <dynamic>[]))
             SplitParticipant.fromJson(item as Map<String, dynamic>),
         ],
+        syncToken: json['syncToken'] as String?,
       );
 }
