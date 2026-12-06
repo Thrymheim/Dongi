@@ -12,7 +12,7 @@ import '../utils/jalali.dart';
 /// با `--dart-define=DONGI_API=https://...` می‌شود عوضش کرد.
 const String dongiApiBase = String.fromEnvironment(
   'DONGI_API',
-  defaultValue: 'https://dongi-bill-links-vuegbf-preview.freebuff.site',
+  defaultValue: 'https://dongi-bill-links-vuegbf.freebuff.site',
 );
 
 /// خطای شبکه یا پاسخ نامعتبر سرویس
