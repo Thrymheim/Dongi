@@ -90,6 +90,28 @@ class ThousandsInputFormatter extends TextInputFormatter {
   }
 }
 
+/// فقط رقم نگه می‌دارد و ارقام فارسی/عربی را لاتین می‌کند
+///
+/// برای شماره پیگیری بانکی که نباید جداکننده داشته باشد.
+class DigitsInputFormatter extends TextInputFormatter {
+  const DigitsInputFormatter({this.maxLength = 32});
+
+  final int maxLength;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String text = toLatinDigits(newValue.text).replaceAll(RegExp(r'[^0-9]'), '');
+    if (text.length > maxLength) text = text.substring(0, maxLength);
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}
+
 /// تبدیل متن ورودی کاربر به عدد (پشتیبانی از ارقام فارسی و جداکننده)
 int? parseAmount(String input) {
   final String cleaned = toLatinDigits(input).replaceAll(RegExp(r'[^0-9]'), '');

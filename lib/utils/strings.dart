@@ -113,7 +113,48 @@ class AppStrings {
       'دنگی یک اپ آفلاین برای انتخاب تصادفی کسی است که باید حساب را بدهد. '
       'همه‌ی اطلاعات روی همین گوشی ذخیره می‌شود و اپ به اینترنت نیازی ندارد.';
   static const String version = 'نسخه';
+  static const String appVersion = '۱.۱.۰';
   static const String nameUpdated = 'اسم ویرایش شد';
+
+  // تقسیم دنگ
+  static const String splitModeTitle = 'تقسیم دنگ';
+  static const String splitBillsTitle = 'دنگ‌های من';
+  static const String splitNewBill = 'دنگ جدید';
+  static const String splitDetailTitle = 'دنگ مشترک';
+  static const String splitNoBills = 'هنوز دنگی نساختی';
+  static const String splitNoBillsHint = 'اولین صورتحساب مشترک رو بساز';
+  static const String splitTitleLabel = 'بابت چی؟';
+  static const String splitTitleHint = 'مثلاً شام، کافه، تاکسی';
+  static const String splitDefaultTitle = 'دنگ';
+  static const String splitTotalLabel = 'مبلغ کل';
+  static const String splitTotalHint = 'مثلاً ۵۰۰,۰۰۰';
+  static const String splitTotalError = 'مبلغ کل رو وارد کن';
+  static const String splitNamesError = 'اسم همه‌ی نفرات رو بنویس';
+  static const String splitPeopleLabel = 'تعداد نفرات';
+  static const String splitPersonLabel = 'اسم نفر';
+  static const String splitPerPerson = 'سهم هر نفر';
+  static const String splitRoundNote =
+      'باقی‌مانده‌ی تقسیم (چند تومان) به نفرات اول اضافه شد تا جمع سهم‌ها دقیقاً '
+      'برابر مبلغ کل باشد.';
+  static const String splitCreate = 'ساخت دنگ';
+  static const String splitChecklist = 'وضعیت پرداخت';
+  static const String splitPaidCount = 'پرداخت‌شده';
+  static const String splitCollected = 'جمع‌آوری‌شده';
+  static const String splitRemaining = 'باقی‌مانده';
+  static const String splitUnpaid = 'هنوز پرداخت نکرده';
+  static const String splitAllPaid = 'همه حساب کردن 🎉';
+  static const String splitTracking = 'شماره پیگیری';
+  static const String splitNoTracking = 'بدون شماره پیگیری؛ برای ثبت بزن';
+  static const String splitTrackingHint = 'مثلاً ۱۲۳۴۵۶۷۸';
+  static const String splitTrackingSaved = 'شماره پیگیری ذخیره شد';
+  static const String splitClearTracking = 'پاک کردن';
+  static const String splitShareButton = 'فرستادن برای دوستان';
+  static const String splitShareSubject = 'دنگ مشترک';
+  static const String splitDelete = 'حذف دنگ';
+  static const String splitDeleteConfirm =
+      'این دنگ و وضعیت پرداخت‌هاش حذف بشه؟ این کار برگشت‌پذیر نیست.';
+  static const String splitOfflineNote =
+      'وضعیت پرداخت‌ها فقط روی همین گوشی ذخیره می‌شود.';
 
   static String playerCount(int count) => '${formatNumber(count)} $playerCountLabel';
   static String roundNumber(int round) => '$roundTitle ${formatNumber(round)}';

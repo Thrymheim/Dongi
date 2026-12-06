@@ -6,6 +6,7 @@ import '../utils/strings.dart';
 import 'history_screen.dart';
 import 'players_screen.dart';
 import 'settings_screen.dart';
+import 'split_bills_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -87,6 +88,16 @@ class HomeScreen extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
+                    builder: (_) => const SplitBillsScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: const Text(AppStrings.splitModeTitle),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
                     builder: (_) => const HistoryScreen(),
                   ),
                 ),
@@ -105,7 +116,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                '${AppStrings.version} ۱.۰.۰',
+                '${AppStrings.version} ${AppStrings.appVersion}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,

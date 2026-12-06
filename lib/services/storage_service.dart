@@ -4,17 +4,25 @@ import 'dart:convert';
 import 'package:hive/hive.dart';
 
 import '../models/game_record.dart';
+import '../models/split_bill.dart';
 
 class StorageService {
   final Box<dynamic> _settingsBox;
   final Box<dynamic> _playersBox;
   final Box<dynamic> _historyBox;
+  final Box<dynamic> _billsBox;
 
-  StorageService._(this._settingsBox, this._playersBox, this._historyBox);
+  StorageService._(
+    this._settingsBox,
+    this._playersBox,
+    this._historyBox,
+    this._billsBox,
+  );
 
   static const String _settingsName = 'dongi_settings';
   static const String _playersName = 'dongi_players';
   static const String _historyName = 'dongi_history';
+  static const String _billsName = 'dongi_bills';
 
   static const String _soundKey = 'sound_enabled';
   static const String _hapticKey = 'haptic_enabled';
@@ -27,7 +35,8 @@ class StorageService {
     final Box<dynamic> settings = await Hive.openBox<dynamic>(_settingsName);
     final Box<dynamic> players = await Hive.openBox<dynamic>(_playersName);
     final Box<dynamic> history = await Hive.openBox<dynamic>(_historyName);
-    return StorageService._(settings, players, history);
+    final Box<dynamic> bills = await Hive.openBox<dynamic>(_billsName);
+    return StorageService._(settings, players, history, bills);
   }
 
   // -------------------------------------------------------------------------
@@ -88,5 +97,29 @@ class StorageService {
   Future<void> setHistory(List<GameRecord> records) => _historyBox.put(
         _listKey,
         records.map((GameRecord r) => jsonEncode(r.toJson())).toList(),
+      );
+
+  // -------------------------------------------------------------------------
+  // دنگ‌های مشترک
+  // -------------------------------------------------------------------------
+
+  List<SplitBill> get bills {
+    final dynamic raw = _billsBox.get(_listKey, defaultValue: const <String>[]);
+    final List<SplitBill> bills = <SplitBill>[];
+    for (final dynamic item in raw as List<dynamic>) {
+      try {
+        bills.add(SplitBill.fromJson(
+          jsonDecode(item.toString()) as Map<String, dynamic>,
+        ));
+      } catch (_) {
+        // رکورد خراب نادیده گرفته می‌شود تا لیست از کار نیفتد
+      }
+    }
+    return bills;
+  }
+
+  Future<void> setBills(List<SplitBill> bills) => _billsBox.put(
+        _listKey,
+        bills.map((SplitBill b) => jsonEncode(b.toJson())).toList(),
       );
 }
